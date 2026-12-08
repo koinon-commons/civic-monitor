@@ -2,8 +2,17 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-from civic_monitor.ingest import AccelRecord, IngestError, check_clipping, check_gaps, read_csv
 from koinon_schema.provenance import Provenance
+
+from civic_monitor.ingest import (
+    AccelRecord,
+    IngestError,
+    check_clipping,
+    check_gaps,
+    check_sample_rate,
+    ingest,
+    read_csv,
+)
 
 
 def _write(path: Path, text: str) -> Path:
@@ -90,3 +99,25 @@ def test_check_clipping_uses_known_full_scale():
     w = check_clipping(_rec(t, a), full_scale=2.0)
     # the four samples at 2.0 plus the one beyond full scale at 5.0
     assert w[0].detail["n_samples"] == 5.0
+
+
+def test_check_sample_rate_mismatch_and_drift():
+    t = np.concatenate([np.arange(0, 1, 0.01), 1.0 + np.arange(0, 1, 0.02)])
+    codes = [x.code for x in check_sample_rate(_rec(t, rate=100.0))]
+    assert codes == ["SAMPLE_RATE_DRIFT"]
+    codes = [x.code for x in check_sample_rate(_rec(np.arange(0, 1, 0.01), rate=200.0))]
+    assert codes == ["SAMPLE_RATE_MISMATCH"]
+
+
+def test_check_sample_rate_clean():
+    assert check_sample_rate(_rec(np.arange(0, 2, 0.01), rate=100.0)) == []
+
+
+def test_ingest_attaches_warnings_and_does_not_repair(tmp_path):
+    t = np.concatenate([np.arange(0, 1, 0.01), np.arange(1.05, 2, 0.01)])
+    lines = ["time,x,y,z,sensor_id,sample_rate"]
+    lines += [f"{ti:.4f},0.1,0.0,0.0,s1,100" for ti in t]
+    p = _write(tmp_path / "g.csv", "\n".join(lines) + "\n")
+    recs = ingest(p, Provenance.SYNTHETIC)
+    assert recs[0].n_samples == t.size
+    assert "GAP" in [w.code for w in recs[0].warnings]

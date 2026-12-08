@@ -231,7 +231,8 @@ def check_clipping(
             out.append(
                 QualityWarning(
                     "CLIPPING",
-                    f"sensor {record.sensor_id}: {n_at} samples on axis {name} at level {level:.6g}",
+                    f"sensor {record.sensor_id}: {n_at} samples on axis {name} "
+                    f"at level {level:.6g}",
                     {
                         "axis": float(axis),
                         "n_samples": float(n_at),
@@ -241,3 +242,88 @@ def check_clipping(
                 )
             )
     return out
+
+
+RATE_TOLERANCE_DEFAULT = 0.01  # DEFAULT: 1 % relative difference in sample rate is reported
+
+
+def check_sample_rate(
+    record: AccelRecord, tolerance: float = RATE_TOLERANCE_DEFAULT
+) -> list[QualityWarning]:
+    """Compare the stated sample rate with the rate the timestamps imply.
+
+    Parameters
+    ----------
+    record : AccelRecord
+        Record to inspect. It is not modified.
+    tolerance : float
+        Relative difference that triggers a warning. Provenance of the
+        default: ``DEFAULT``.
+
+    Returns
+    -------
+    list of QualityWarning
+        ``SAMPLE_RATE_MISMATCH`` if the median step implies a rate different
+        from the stated one, and ``SAMPLE_RATE_DRIFT`` if the first and second
+        halves of the record imply different rates (detail: rates in hertz and
+        the relative difference). The rates are medians of exact timestamps;
+        no resampling uncertainty applies. Skipped when time is not increasing
+        or the record has fewer than 8 samples.
+    """
+    out: list[QualityWarning] = []
+    if record.n_samples < 8:
+        return out
+    dt = np.diff(record.time_s)
+    if np.any(dt <= 0.0):
+        return out
+    est = 1.0 / float(np.median(dt))
+    rel = abs(est - record.nominal_rate_hz) / record.nominal_rate_hz
+    if rel > tolerance:
+        out.append(
+            QualityWarning(
+                "SAMPLE_RATE_MISMATCH",
+                f"sensor {record.sensor_id}: timestamps imply {est:.6g} Hz, "
+                f"file states {record.nominal_rate_hz:.6g} Hz",
+                {"estimated_hz": est, "nominal_hz": record.nominal_rate_hz, "relative": rel},
+            )
+        )
+    half = dt.size // 2
+    first = 1.0 / float(np.median(dt[:half]))
+    second = 1.0 / float(np.median(dt[half:]))
+    drift = abs(second - first) / first
+    if drift > tolerance:
+        out.append(
+            QualityWarning(
+                "SAMPLE_RATE_DRIFT",
+                f"sensor {record.sensor_id}: rate changes from {first:.6g} Hz to {second:.6g} Hz",
+                {"first_half_hz": first, "second_half_hz": second, "relative": drift},
+            )
+        )
+    return out
+
+
+def ingest(path: str | Path, provenance: Provenance = Provenance.MEASURED) -> list[AccelRecord]:
+    """Read a CSV file and attach every data-quality warning to its record.
+
+    Parameters
+    ----------
+    path : str or Path
+        CSV file; see :func:`read_csv` for the columns.
+    provenance : Provenance
+        Tag applied to the samples.
+
+    Returns
+    -------
+    list of AccelRecord
+        Records exactly as read, each with ``warnings`` filled from
+        :func:`check_gaps`, :func:`check_clipping` and :func:`check_sample_rate`.
+        Nothing is repaired, dropped or resampled.
+    """
+    records = read_csv(path, provenance)
+    for rec in records:
+        rec.warnings = [
+            *check_gaps(rec),
+            *check_clipping(rec),
+            *check_sample_rate(rec),
+        ]
+    return records
