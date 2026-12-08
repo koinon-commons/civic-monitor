@@ -2,7 +2,7 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-from civic_monitor.ingest import AccelRecord, IngestError, check_gaps, read_csv
+from civic_monitor.ingest import AccelRecord, IngestError, check_clipping, check_gaps, read_csv
 from koinon_schema.provenance import Provenance
 
 
@@ -67,3 +67,26 @@ def test_check_gaps_clean_record_has_no_warning():
 def test_check_gaps_flags_non_monotonic_time():
     w = check_gaps(_rec([0.0, 0.01, 0.005, 0.02]))
     assert [x.code for x in w] == ["NON_MONOTONIC_TIME"]
+
+
+def test_check_clipping_flags_flat_top_axis_only():
+    t = np.arange(0, 2, 0.01)
+    a = np.zeros((t.size, 3))
+    a[:, 0] = np.clip(3.0 * np.sin(2 * np.pi * 1.3 * t), -1.0, 1.0)
+    a[:, 1] = 0.5 * np.sin(2 * np.pi * 2.1 * t + 0.3)
+    w = check_clipping(_rec(t, a))
+    assert [x.code for x in w] == ["CLIPPING"]
+    assert w[0].detail["axis"] == 0.0
+    assert w[0].detail["level"] == 1.0
+    assert w[0].detail["n_samples"] >= 3
+
+
+def test_check_clipping_uses_known_full_scale():
+    t = np.arange(0, 1, 0.01)
+    a = np.zeros((t.size, 3))
+    a[10:14, 2] = 2.0
+    a[20, 2] = 5.0
+    assert check_clipping(_rec(t, a)) == []
+    w = check_clipping(_rec(t, a), full_scale=2.0)
+    # the four samples at 2.0 plus the one beyond full scale at 5.0
+    assert w[0].detail["n_samples"] == 5.0

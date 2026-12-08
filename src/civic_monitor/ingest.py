@@ -187,3 +187,57 @@ def check_gaps(record: AccelRecord, gap_factor: float = GAP_FACTOR_DEFAULT) -> l
             )
         )
     return out
+
+
+CLIP_MIN_COUNT_DEFAULT = 3  # DEFAULT: this many samples stuck at the peak value counts as clipping
+
+
+def check_clipping(
+    record: AccelRecord,
+    full_scale: float | None = None,
+    min_count: int = CLIP_MIN_COUNT_DEFAULT,
+) -> list[QualityWarning]:
+    """Detect samples stuck at a saturation level.
+
+    Parameters
+    ----------
+    record : AccelRecord
+        Record to inspect. It is not modified.
+    full_scale : float or None
+        Sensor full-scale magnitude in the file's units, if known. If None, the
+        largest absolute value on each axis is treated as the possible limit.
+    min_count : int
+        Samples at the limit needed to raise a warning. Provenance of the
+        default: ``DEFAULT``.
+
+    Returns
+    -------
+    list of QualityWarning
+        One ``CLIPPING`` warning per affected axis (detail: ``axis`` as 0, 1 or
+        2, ``n_samples``, ``fraction``, ``level``). Counts are exact, so no
+        uncertainty applies. This is a heuristic: it can miss clipping that
+        leaves no repeated peak value.
+    """
+    out: list[QualityWarning] = []
+    for axis, name in enumerate("xyz"):
+        mag = np.abs(record.accel[:, axis])
+        if mag.size == 0:
+            continue
+        level = float(full_scale) if full_scale is not None else float(np.max(mag))
+        if level <= 0.0:
+            continue
+        n_at = int(np.sum(mag >= level * (1.0 - 1e-9)))
+        if n_at >= min_count:
+            out.append(
+                QualityWarning(
+                    "CLIPPING",
+                    f"sensor {record.sensor_id}: {n_at} samples on axis {name} at level {level:.6g}",
+                    {
+                        "axis": float(axis),
+                        "n_samples": float(n_at),
+                        "fraction": n_at / mag.size,
+                        "level": level,
+                    },
+                )
+            )
+    return out
