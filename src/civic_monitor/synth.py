@@ -149,10 +149,10 @@ def simulate(
     zeta = structure.damping_ratio
     roof = np.zeros(n + burn)
     for j in range(n_dof):
-        num, den, _ = cont2discrete(
+        discrete: tuple = cont2discrete(  # type: ignore[assignment]
             ([1.0, 0.0, 0.0], [1.0, 2.0 * zeta * omega[j], omega[j] ** 2]), dt, method="zoh"
         )
-        qdd = lfilter(np.ravel(num), den, modal_force[:, j])
+        qdd = lfilter(np.ravel(discrete[0]), np.ravel(discrete[1]), modal_force[:, j])
         roof += phi[-1, j] * qdd
     roof = roof[burn:]
     sd = float(np.std(roof))
