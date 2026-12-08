@@ -1,6 +1,6 @@
 [project]
 name = "civic-monitor"
-version = "0.1.0a1"
+version = "0.1.0a2"
 description = "Community-run tracking of a building's vibration behaviour from low-cost accelerometers."
 readme = "README.md"
 license = { text = "Apache-2.0" }
