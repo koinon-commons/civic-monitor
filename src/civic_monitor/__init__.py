@@ -4,4 +4,4 @@ All quantities carry a provenance tag. Nothing in this package states that a
 building is fit or unfit for use.
 """
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"

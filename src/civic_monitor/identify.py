@@ -16,7 +16,8 @@ import numpy as np
 from koinon_schema.models import Quantity
 from koinon_schema.provenance import Provenance
 from scipy.signal import find_peaks, welch
-from scipy.stats import norm, t as student_t
+from scipy.stats import norm
+from scipy.stats import t as student_t
 
 from civic_monitor.ingest import AccelRecord
 
@@ -281,9 +282,10 @@ def identify(
     b_lo = int(np.searchsorted(freqs, f_lo))
     b_hi = int(np.searchsorted(freqs, f_hi))
     mean_psd = spectra.mean(axis=0)
-    # Peaks are located on the acceleration spectrum, then refined on the velocity spectrum (acceleration spectrum divided by
-    # f**2), whose peak sits at the natural frequency for a damped mode under white
-    # force; the acceleration peak is above it by a factor of about 1 + zeta**2.
+    # Peaks are located on the acceleration spectrum, then refined on the velocity
+    # spectrum (acceleration divided by f**2), whose peak sits at the natural
+    # frequency for a damped mode under white force; the acceleration peak is
+    # above it by a factor of about 1 + zeta**2.
     inv_f2 = np.zeros_like(freqs)
     inv_f2[freqs > 0.0] = freqs[freqs > 0.0] ** -2
     spectra = spectra * inv_f2
