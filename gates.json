@@ -1,0 +1,45 @@
+{
+  "repo": "civic-monitor",
+  "criteria": [
+    {
+      "id": "M1",
+      "description": "on synthetic records with known frequencies, `identify` recovers each within its own reported interval in at least the stated fraction of seeded trials (a coverage test, not a single run)."
+    },
+    {
+      "id": "M2",
+      "description": "with no change injected, the alarm rate over many seeded trials matches the stated false-alarm rate within sampling error."
+    },
+    {
+      "id": "M3",
+      "description": "a larger injected shift never yields a lower change probability, on average over seeds."
+    },
+    {
+      "id": "M4",
+      "description": "a record with a gap or clipping produces a named warning in the report."
+    },
+    {
+      "id": "M5",
+      "description": "every output of this repo's test suite and examples is tagged `SYNTHETIC` and shows the banner."
+    },
+    {
+      "id": "M6",
+      "description": "the forbidden-phrase test from hard rule 7 passes."
+    },
+    {
+      "id": "D1",
+      "description": "every module under `src/` has a `docs/` page."
+    },
+    {
+      "id": "D2",
+      "description": "every code block marked as an example in `docs/` runs."
+    },
+    {
+      "id": "D3",
+      "description": "`CHANGELOG.md` has a section for every tag and the `pyproject.toml` version matches the latest tag."
+    },
+    {
+      "id": "D4",
+      "description": "no commit subject lacks an allowed prefix or contains an attribution trailer."
+    }
+  ]
+}
