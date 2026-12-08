@@ -7,3 +7,4 @@
 | pydantic | MIT | typed records |
 | koinon-schema | Apache-2.0 | shared `Assessment`, `Quantity`, provenance (local editable path) |
 | pytest, ruff, pyright | MIT / MIT / MIT | dev only |
+- `packaging` (dev only): parses tag and project versions in the D3 test. Apache-2.0 or BSD-2-Clause.
