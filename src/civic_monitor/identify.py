@@ -14,6 +14,7 @@ import numpy as np
 from koinon_schema.models import Quantity
 from koinon_schema.provenance import Provenance
 from scipy.signal import find_peaks, welch
+from scipy.stats import norm, t as student_t
 
 from civic_monitor.ingest import AccelRecord
 
@@ -26,7 +27,7 @@ class IdentifyError(ValueError):
 WINDOW_S_DEFAULT = 60.0
 SEGMENT_S_DEFAULT = 30.0
 N_MODES_DEFAULT = 3
-N_BOOT_DEFAULT = 200
+N_BOOT_DEFAULT = 1000
 LEVEL_DEFAULT = 0.95
 MIN_WINDOWS_DEFAULT = 6
 BAND_MIN_HZ_DEFAULT = 0.5
@@ -97,6 +98,36 @@ class ModalEstimate:
     freqs_hz: np.ndarray
     mean_psd: np.ndarray
     notes: list[str] = field(default_factory=list)
+
+
+def interval_widening(n_windows: int, level: float) -> float:
+    """Factor that widens a window-bootstrap percentile interval.
+
+    Resampling ``n`` windows with replacement gives a spread smaller than the
+    sampling spread by ``sqrt((n - 1) / n)``, and a spread estimated from ``n``
+    windows is itself uncertain, which a normal quantile ignores. The factor
+    is ``sqrt(n / (n - 1)) * t(level, n - 1) / z(level)``: the first term
+    undoes the resampling shrinkage, the second replaces the normal quantile
+    by the Student quantile with ``n - 1`` degrees of freedom.
+
+    Parameters
+    ----------
+    n_windows : int
+        Number of windows resampled, at least 2.
+    level : float
+        Coverage level of the interval, in (0, 1).
+
+    Returns
+    -------
+    float
+        Dimensionless factor, greater than 1. It multiplies the distance from
+        the point estimate to each interval end. It is a deterministic
+        function of its inputs, so it carries no uncertainty and no tag.
+    """
+    p = 0.5 + 0.5 * level
+    return float(
+        np.sqrt(n_windows / (n_windows - 1.0)) * student_t.ppf(p, n_windows - 1.0) / norm.ppf(p)
+    )
 
 
 def _parabolic_peak(freqs: np.ndarray, psd: np.ndarray, lo: int, hi: int) -> np.ndarray:
@@ -247,6 +278,13 @@ def identify(
     b_lo = int(np.searchsorted(freqs, f_lo))
     b_hi = int(np.searchsorted(freqs, f_hi))
     mean_psd = spectra.mean(axis=0)
+    # Peaks are located on the acceleration spectrum, then refined on the velocity spectrum (acceleration spectrum divided by
+    # f**2), whose peak sits at the natural frequency for a damped mode under white
+    # force; the acceleration peak is above it by a factor of about 1 + zeta**2.
+    inv_f2 = np.zeros_like(freqs)
+    inv_f2[freqs > 0.0] = freqs[freqs > 0.0] ** -2
+    spectra = spectra * inv_f2
+    mean_vel = spectra.mean(axis=0)
     peaks, props = find_peaks(mean_psd[b_lo : b_hi + 1], prominence=0.0)
     if peaks.size == 0:
         raise IdentifyError("no spectral peak found in the search band")
@@ -260,7 +298,7 @@ def identify(
         [
             float(
                 _parabolic_peak(
-                    freqs, mean_psd[None, :], max(i - 1, 0), min(i + 1, freqs.size - 1)
+                    freqs, mean_vel[None, :], max(i - 1, 0), min(i + 1, freqs.size - 1)
                 )[0]
             )
             for i in grid_idx
@@ -282,10 +320,14 @@ def identify(
     quantities: list[Quantity] = []
     window_freqs = np.empty((nw, f0.size))
     alpha = 100.0 * (1.0 - level) / 2.0
+    # Small-sample widening of the percentile interval (see docs/METHODS.md).
+    widen = interval_widening(nw, level)
     for j, (lo, hi) in enumerate(bands):
         draws = _parabolic_peak(freqs, boot_psd, lo, hi)
         window_freqs[:, j] = _parabolic_peak(freqs, spectra, lo, hi)
         lo_q, hi_q = np.percentile(draws, [alpha, 100.0 - alpha])
+        lo_q = f0[j] - widen * (f0[j] - lo_q)
+        hi_q = f0[j] + widen * (hi_q - f0[j])
         quantities.append(
             Quantity(
                 value=float(f0[j]),

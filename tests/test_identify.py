@@ -3,7 +3,7 @@ import pytest
 from conftest import make_ambient
 from koinon_schema.provenance import Provenance
 
-from civic_monitor.identify import IdentifyError, identify
+from civic_monitor.identify import N_BOOT_DEFAULT, IdentifyError, identify
 
 
 def test_identify_recovers_known_frequencies_with_interval():
@@ -13,7 +13,7 @@ def test_identify_recovers_known_frequencies_with_interval():
     np.testing.assert_allclose(got, [2.0, 5.5, 9.0], atol=0.1)
     for q, f in zip(est.frequencies, [2.0, 5.5, 9.0], strict=True):
         assert q.unit == "Hz"
-        assert q.samples is not None and len(q.samples) == 200
+        assert q.samples is not None and len(q.samples) == N_BOOT_DEFAULT
         assert q.interval is not None and q.interval[0] <= q.interval[1]
         assert q.std_dev is not None and q.std_dev > 0.0
         assert abs(q.value - f) < 0.1
