@@ -1,0 +1,57 @@
+[project]
+name = "civic-monitor"
+version = "0.1.0a1"
+description = "Community-run tracking of a building's vibration behaviour from low-cost accelerometers."
+readme = "README.md"
+license = { text = "Apache-2.0" }
+requires-python = ">=3.12"
+dependencies = [
+    "numpy>=1.26",
+    "scipy>=1.11",
+    "pydantic>=2.0",
+    "koinon-schema",
+]
+
+[project.urls]
+Homepage = "https://github.com/koinon-commons"
+Source = "https://github.com/koinon-commons"
+
+[dependency-groups]
+dev = [
+    "pyright>=1.1",
+    "pytest>=8.0",
+    "ruff>=0.8",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/civic_monitor"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["sources"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W", "D"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "numpy"
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["D"]
+"scripts/**" = ["D"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.pyright]
+typeCheckingMode = "basic"
+pythonVersion = "3.12"
+include = ["src", "tests"]
+
+[tool.uv.sources]
+koinon-schema = { path = "../koinon-schema", editable = true }

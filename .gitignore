@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.ruff_cache/
+AGENTS.md
+GEMINI.md
+CLAUDE.md
+.claude/
+.gemini/
+.agents/
+KOINON_BUILD.md
+KOINON_CLAUDE.md
