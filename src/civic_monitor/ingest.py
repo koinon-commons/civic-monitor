@@ -321,9 +321,22 @@ def ingest(path: str | Path, provenance: Provenance = Provenance.MEASURED) -> li
     """
     records = read_csv(path, provenance)
     for rec in records:
-        rec.warnings = [
-            *check_gaps(rec),
-            *check_clipping(rec),
-            *check_sample_rate(rec),
-        ]
+        rec.warnings = check_all(rec)
     return records
+
+
+def check_all(record: AccelRecord) -> list[QualityWarning]:
+    """Run every data-quality check on one in-memory record.
+
+    Parameters
+    ----------
+    record : AccelRecord
+        Record to inspect. It is not modified.
+
+    Returns
+    -------
+    list of QualityWarning
+        Gap, clipping and sample-rate warnings together, as :func:`ingest`
+        attaches them. Counts and rates are exact, so no uncertainty applies.
+    """
+    return [*check_gaps(record), *check_clipping(record), *check_sample_rate(record)]
