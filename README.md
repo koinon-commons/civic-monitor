@@ -35,6 +35,10 @@ The same flow with a `.py` file is `examples/quickstart.py`. For your own data, 
 
 Every number carries one of `MEASURED`, `ASSUMED`, `DEFAULT`, `SYNTHETIC`, `ILLUSTRATIVE`. Tags propagate: anything computed from `SYNTHETIC` or `ILLUSTRATIVE` input is tagged the same, and the report shows a banner. Everything in the quickstart is `SYNTHETIC`; the simulated structure's masses and stiffnesses are `ILLUSTRATIVE`.
 
+## Measured interval coverage
+
+The 95 % interval that `identify` reports for each natural frequency was checked on 1000 seeded `SYNTHETIC` records: it contained the true frequency in 0.937, 0.948 and 0.961 of cases for modes 1 to 3 (binomial standard errors 0.006 to 0.008), pooled 0.949 (0.004). Criterion M1 tests 0.95 within sampling error on 200 trials per mode (floors 0.904 per mode, 0.923 pooled). This holds on simulated records only; reproduce with `uv run python scripts/measure_m1_coverage.py`.
+
 Full description: `docs/index.md`.
 
 Nothing here requires a Phylas product, account or data.

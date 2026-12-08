@@ -1,5 +1,17 @@
 # Changelog
 
+## v0.1.1
+
+### Added
+- `identify.interval_widening` and `scripts/measure_m1_coverage.py`.
+
+### Changed
+- `identify` refines peaks on the velocity spectrum, widens the percentile interval for few windows, and defaults to 1000 resamples (was 200). Frequencies move by about 0.1 % (the old acceleration-peak bias is removed).
+- M1 now tests nominal 0.95 coverage within binomial sampling error (200 trials, floors 0.904 per mode and 0.923 pooled) instead of 0.80 per mode and 0.90 pooled.
+
+### Fixed
+- The 95 % `identify` interval covered 0.89, 0.95, 0.99 by mode; it now covers 0.937, 0.948, 0.961 (pooled 0.949, 1000 trials).
+
 ## v0.1.0
 
 ### Added

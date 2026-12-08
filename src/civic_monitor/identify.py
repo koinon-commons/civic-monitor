@@ -2,8 +2,10 @@
 
 Method: Welch power spectral density per fixed-length window, averaged across
 windows, with peaks picked from the average and refined by a parabola through
-the log spectrum. Uncertainty comes from resampling whole windows with
-replacement (bootstrap), repeating the peak search on every resample.
+the log of the velocity spectrum (acceleration spectrum divided by f squared).
+Uncertainty comes from resampling whole windows with replacement (bootstrap),
+repeating the peak search on every resample; the percentile interval is widened
+for the small number of windows (see ``interval_widening``).
 """
 
 from __future__ import annotations
@@ -49,10 +51,11 @@ class ModalEstimate:
     frequencies : list of Quantity
         One per mode, ascending, in hertz. ``value`` is the peak of the
         all-window mean spectrum; ``samples`` are the bootstrap peaks;
-        ``interval`` is the central percentile interval at ``level``;
-        ``std_dev`` is the bootstrap standard deviation. The interval
-        represents sampling variability across windows only. It does not
-        include bias from the parabola, the sensor, or a model error.
+        ``interval`` is the central percentile interval at ``level``, widened
+        about the value by ``interval_widening``; ``std_dev`` is the raw
+        bootstrap standard deviation. The interval represents sampling
+        variability across windows only. It does not include sensor bias or
+        model error. Measured coverage is stated in ``docs/METHODS.md``.
     window_freq_hz : numpy.ndarray
         Per-window peak frequency in hertz, shape ``(n_windows, n_modes)``,
         for valid windows only. Used by the baseline.
