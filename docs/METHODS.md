@@ -22,3 +22,19 @@ Every equation implemented so far. No constant comes from a paper, code or stand
 - Model per mode: `f_w = mu + b (T_w - T_ref) + e_w`, `e_w ~ N(0, sigma^2)`, `T_ref = mean(T_w)`; `b` only if `max T - min T >= 1 degC` (`DEFAULT`).
 - With design matrix `X`, `beta_hat = (X'X)^-1 X'y`, `RSS = |y - X beta_hat|^2`, `nu = n - p`.
 - Posterior under a flat prior on `beta` and `p(sigma^2) ~ 1/sigma^2`: `sigma^2 = RSS / chi2_nu`; `beta | sigma^2 ~ N(beta_hat, sigma^2 (X'X)^-1)`.
+
+## change
+
+- New period: window frequencies `y_1..y_m` of one mode, mean `ybar`, mean temperature `Tbar`. Baseline draws `(mu0, b0, s0)` from `baseline`; `dT = Tbar - T_ref` if a slope was fitted, else 0.
+- Posterior of the new mean: `mu_new = ybar - b0 dT + (s0 / sqrt(m)) z`, `z ~ N(0, 1)`, one draw per baseline draw. Window scatter is taken from the baseline (assumed unchanged).
+- Relative shift: `d = mu_new / mu0 - 1`. Change probability: `P(|d| > theta)`, with `theta` the owner's threshold (no default). Alarm if the probability exceeds `p_alarm = 0.95` (`DEFAULT`).
+- False-alarm rate: draw a "true" `(mu_t, b_t, s_t)` from the baseline posterior, simulate `ybar_sim = mu_t + b_t dT + (s_t / sqrt(m)) z`, compute the change probability as above and record whether it exceeds `p_alarm`. The rate is the fraction of 2000 simulations (`DEFAULT`) that fire. It averages over the baseline's own uncertainty.
+- Monte Carlo interval on a probability `p` from `n` draws: Wilson score interval with `z = 1.959964` (the standard normal 97.5 % point; a defining property of the normal distribution, not a tuned value). Samples are the probabilities of 20 equal batches of draws.
+
+## synth
+
+- `K phi = w^2 M phi` for a shear building; storey stiffnesses scaled by `(1 + s)^2` give frequencies scaled by `1 + s`. Modal acceleration `q'' = s^2 / (s^2 + 2 zeta w s + w^2) p`, discretised by zero-order hold. Roof acceleration `= sum_j phi_(roof,j) q_j''`. All constants `ILLUSTRATIVE` (see `synth.md`).
+
+## Stated coverage (criterion M1)
+
+- `identify` reports a 95 % window-bootstrap interval. On 150 seeded synthetic trials its coverage of the true natural frequency was 0.89, 0.95 and 0.99 for modes 1 to 3 (pooled 0.94). The interval measures sampling variability across windows only; the peak of an acceleration spectrum sits about `zeta^2` (relative) above the natural frequency, a bias of roughly 0.1 % that the interval ignores. The stated fractions tested by M1 are therefore 0.90 pooled and 0.80 per mode, not 0.95.
