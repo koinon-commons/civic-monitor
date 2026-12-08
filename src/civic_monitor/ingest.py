@@ -135,3 +135,55 @@ def read_csv(path: str | Path, provenance: Provenance = Provenance.MEASURED) -> 
             )
         )
     return records
+
+
+GAP_FACTOR_DEFAULT = 1.5  # DEFAULT: a step longer than 1.5 median steps counts as a gap
+
+
+def check_gaps(record: AccelRecord, gap_factor: float = GAP_FACTOR_DEFAULT) -> list[QualityWarning]:
+    """Find missing samples and out-of-order timestamps.
+
+    Parameters
+    ----------
+    record : AccelRecord
+        Record to inspect. It is not modified.
+    gap_factor : float
+        A time step larger than ``gap_factor`` times the median step is a gap.
+        Provenance of the default: ``DEFAULT``.
+
+    Returns
+    -------
+    list of QualityWarning
+        One ``GAP`` warning per gap (detail: ``start_s``, ``duration_s``,
+        ``missing_samples``) and one ``NON_MONOTONIC_TIME`` warning if time
+        does not strictly increase. Counts and seconds are exact, so no
+        uncertainty applies.
+    """
+    out: list[QualityWarning] = []
+    if record.n_samples < 3:
+        return out
+    dt = np.diff(record.time_s)
+    if np.any(dt <= 0.0):
+        out.append(
+            QualityWarning(
+                "NON_MONOTONIC_TIME",
+                f"sensor {record.sensor_id}: time does not strictly increase",
+                {"n_bad_steps": float(np.sum(dt <= 0.0))},
+            )
+        )
+        return out
+    step = float(np.median(dt))
+    for i in np.flatnonzero(dt > gap_factor * step):
+        missing = float(np.round(dt[i] / step) - 1.0)
+        out.append(
+            QualityWarning(
+                "GAP",
+                f"sensor {record.sensor_id}: gap of {dt[i]:.4g} s after t={record.time_s[i]:.6g} s",
+                {
+                    "start_s": float(record.time_s[i]),
+                    "duration_s": float(dt[i]),
+                    "missing_samples": missing,
+                },
+            )
+        )
+    return out

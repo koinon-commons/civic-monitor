@@ -2,7 +2,7 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-from civic_monitor.ingest import IngestError, read_csv
+from civic_monitor.ingest import AccelRecord, IngestError, check_gaps, read_csv
 from koinon_schema.provenance import Provenance
 
 
@@ -43,3 +43,27 @@ def test_read_csv_rejects_non_numeric(tmp_path):
     p = _write(tmp_path / "d.csv", "time,x,y,z,sensor_id,sample_rate\n0,a,2,3,s1,50\n")
     with pytest.raises(IngestError, match="line 2"):
         read_csv(p)
+
+
+def _rec(t, a=None, rate=100.0):
+    t = np.asarray(t, dtype=float)
+    a = np.zeros((t.size, 3)) if a is None else a
+    return AccelRecord("s1", t, a, rate, provenance=Provenance.SYNTHETIC)
+
+
+def test_check_gaps_finds_missing_samples():
+    t = np.concatenate([np.arange(0, 1, 0.01), np.arange(1.05, 2, 0.01)])
+    w = check_gaps(_rec(t))
+    assert [x.code for x in w] == ["GAP"]
+    # last sample before the gap is 0.99 s, next is 1.05 s: a 0.06 s step, 5 samples missing
+    assert w[0].detail["missing_samples"] == 5.0
+    assert w[0].detail["duration_s"] == pytest.approx(0.06, abs=1e-9)
+
+
+def test_check_gaps_clean_record_has_no_warning():
+    assert check_gaps(_rec(np.arange(0, 1, 0.01))) == []
+
+
+def test_check_gaps_flags_non_monotonic_time():
+    w = check_gaps(_rec([0.0, 0.01, 0.005, 0.02]))
+    assert [x.code for x in w] == ["NON_MONOTONIC_TIME"]
