@@ -32,13 +32,19 @@ ROOT = Path(__file__).resolve().parent.parent
 STRUCT = SynthStructure()
 TRUE_HZ = true_frequencies_hz(STRUCT)
 
-# Stated coverage for the nominal 95 % window-bootstrap interval of `identify`.
-# Measured on 150 seeded trials: 0.89, 0.95, 0.99 for modes 1 to 3 (pooled 0.94).
-# The interval ignores the small bias of an acceleration-spectrum peak (about
-# 0.1 % of the frequency), so the stated fractions are below 0.95. See METHODS.md.
-M1_TRIALS = 100
-M1_STATED_POOLED = 0.90
-M1_STATED_PER_MODE = 0.80
+# Nominal 95 % window-bootstrap interval of `identify`. Measured on 1000 seeded
+# trials: 0.937, 0.948, 0.961 by mode (pooled 0.949). The test asks for 0.95
+# within sampling error: with n trials per mode the binomial standard deviation
+# of a coverage fraction is sqrt(0.95 * 0.05 / n), and the floor is 3 of them
+# below 0.95 (one-sided), for each mode (n trials) and pooled (3 n trials).
+# See docs/METHODS.md.
+M1_TRIALS = 200
+M1_NOMINAL = 0.95
+M1_TOL_SIGMAS = 3.0
+M1_FLOOR_PER_MODE = M1_NOMINAL - M1_TOL_SIGMAS * (M1_NOMINAL * (1 - M1_NOMINAL) / M1_TRIALS) ** 0.5
+M1_FLOOR_POOLED = (
+    M1_NOMINAL - M1_TOL_SIGMAS * (M1_NOMINAL * (1 - M1_NOMINAL) / (3 * M1_TRIALS)) ** 0.5
+)
 
 M2_TRIALS = 200
 M2_THRESHOLD = 0.003
@@ -53,8 +59,8 @@ def test_criterion_M1_identify_interval_coverage_on_synthetic_records():
             assert q.interval is not None
             hits[j] += q.interval[0] <= TRUE_HZ[j] <= q.interval[1]
     per_mode = hits / M1_TRIALS
-    assert per_mode.min() >= M1_STATED_PER_MODE, per_mode
-    assert hits.sum() / (3 * M1_TRIALS) >= M1_STATED_POOLED, per_mode
+    assert per_mode.min() >= M1_FLOOR_PER_MODE, per_mode
+    assert hits.sum() / (3 * M1_TRIALS) >= M1_FLOOR_POOLED, per_mode
 
 
 def test_criterion_M2_alarm_rate_matches_stated_false_alarm_rate_without_change():
