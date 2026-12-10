@@ -1,12 +1,37 @@
 # civic-monitor
 
+[![CI](https://github.com/koinon-commons/civic-monitor/actions/workflows/ci.yml/badge.svg)](https://github.com/koinon-commons/civic-monitor/actions/workflows/ci.yml)
+![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue)
+[![Licence: Apache-2.0](https://img.shields.io/badge/licence-Apache--2.0-green)](LICENSE)
+[![Code style: ruff](https://img.shields.io/badge/code%20style-ruff-261230)](https://docs.astral.sh/ruff/)
+![Status: alpha](https://img.shields.io/badge/status-alpha-orange)
+
 Tracks a building's vibration behaviour over time from low-cost accelerometers and reports the probability that its natural frequencies have changed. It runs on your own hardware with your own data.
 
 It does not say whether a building is fit for use, and it has not been validated on measured building data. Its only test data is simulated (`SYNTHETIC`). A change probability is a prompt for an engineer to inspect, never a verdict.
 
 ## Quickstart
 
-Install with `uv sync`, then run this (it is executed by `tests/test_readme.py`). It simulates a baseline period and two later periods, and writes `civic_monitor_report/report.html`:
+### Install
+
+This repo depends on `koinon-schema` through a path dependency (`../koinon-schema`), so clone the two repos side by side:
+
+```text
+koinon/
+  koinon-schema/
+  civic-monitor/
+```
+
+```text
+git clone https://github.com/koinon-commons/koinon-schema
+git clone https://github.com/koinon-commons/civic-monitor
+cd civic-monitor
+uv sync
+```
+
+### Run
+
+With the install done, run this (it is executed by `tests/test_readme.py`). It simulates a baseline period and two later periods, and writes `civic_monitor_report/report.html`:
 
 ```python quickstart
 from pathlib import Path
@@ -38,6 +63,17 @@ Every number carries one of `MEASURED`, `ASSUMED`, `DEFAULT`, `SYNTHETIC`, `ILLU
 ## Measured interval coverage
 
 The 95 % interval that `identify` reports for each natural frequency was checked on 1000 seeded `SYNTHETIC` records: it contained the true frequency in 0.937, 0.948 and 0.961 of cases for modes 1 to 3 (binomial standard errors 0.006 to 0.008), pooled 0.949 (0.004). Criterion M1 tests 0.95 within sampling error on 200 trials per mode (floors 0.904 per mode, 0.923 pooled). This holds on simulated records only; reproduce with `uv run python scripts/measure_m1_coverage.py`.
+
+## Repository map
+
+| Path | Contents |
+|---|---|
+| `src/civic_monitor/` | the package: `ingest`, `identify`, `baseline`, `change`, `report`, `synth` |
+| `tests/` | unit tests and the acceptance criteria M1 to M6 and D1 to D4 |
+| `docs/` | one page per module, `METHODS.md`, `DECISIONS.md`, `DEPENDENCIES.md`, `NEEDS_SOURCES.md` |
+| `examples/` | `quickstart.py`, the runnable form of the quickstart above |
+| `scripts/` | `gate.py` (runs every check), `license_gate.py`, `measure_m1_coverage.py` |
+| `gates.json`, `GATE_REPORT.md` | acceptance criteria and the last gate result |
 
 Full description: `docs/index.md`.
 
