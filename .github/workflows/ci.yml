@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: civic-monitor
+    steps:
+      - name: Check out this repo
+        uses: actions/checkout@v4
+        with:
+          path: civic-monitor
+
+      - name: Check out koinon-schema beside it (path dependency ../koinon-schema)
+        uses: actions/checkout@v4
+        with:
+          repository: koinon-commons/koinon-schema
+          path: koinon-schema
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install
+        run: uv sync
+
+      - name: Ruff check
+        run: uv run ruff check
+
+      - name: Ruff format check
+        run: uv run ruff format --check
+
+      - name: Pyright
+        run: uv run pyright
+
+      - name: Tests
+        run: uv run pytest -q
+
+      - name: Licence gate
+        run: uv run python scripts/license_gate.py
