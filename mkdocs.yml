@@ -1,0 +1,21 @@
+site_name: civic-monitor
+site_description: Community-run tracking of a building's vibration behaviour from low-cost accelerometers.
+site_url: https://koinon-commons.github.io/civic-monitor/
+repo_url: https://github.com/koinon-commons/civic-monitor
+repo_name: koinon-commons/civic-monitor
+docs_dir: docs
+theme:
+  name: material
+nav:
+  - Home: index.md
+  - Modules:
+      - ingest: ingest.md
+      - identify: identify.md
+      - baseline: baseline.md
+      - change: change.md
+      - report: report.md
+      - synth: synth.md
+  - Methods: METHODS.md
+  - Decisions: DECISIONS.md
+  - Dependencies: DEPENDENCIES.md
+  - Needs sources: NEEDS_SOURCES.md
