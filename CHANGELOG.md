@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- README badges, install note (side-by-side clone with `koinon-schema`) and repository map.
+- `CITATION.cff` and `SECURITY.md`.
+- GitHub Actions: `ci.yml` (ruff, pyright, pytest, licence gate) and `docs.yml` (mkdocs-material site on GitHub Pages, CI only).
+- `mkdocs.yml` over `docs/`.
+
+### Changed
+- None.
+
+### Fixed
+- None.
+
 ## v0.1.1
 
 ### Added
