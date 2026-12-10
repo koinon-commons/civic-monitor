@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "civic-monitor"
+version: "0.1.1"
+license: Apache-2.0
+repository-code: "https://github.com/koinon-commons/civic-monitor"
+abstract: "Community-run tracking of a building's vibration behaviour from low-cost accelerometers. Screening aid only: not validated on measured building data and not a safety verdict."
+type: software
+authors:
+  - family-names: "Ratnaswamy"
+    given-names: "Vish"
