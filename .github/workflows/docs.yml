@@ -27,7 +27,7 @@ jobs:
           python-version: "3.12"
 
       - name: Build site (mkdocs-material is CI-only, not a project dependency)
-        run: uv run --no-project --with mkdocs-material mkdocs build --strict
+        run: uv run --no-project --with mkdocs-material --with "mkdocstrings[python]" mkdocs build --strict
 
       - uses: actions/configure-pages@v5
 

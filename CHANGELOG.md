@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Added
+- Docs: gallery, theory (equations and references), API reference (mkdocstrings), worked examples; `scripts/figures/make_figures.py` generating every image from `SYNTHETIC` runs; animated frequency-drift GIF and a social-preview image.
 - README badges, install note (side-by-side clone with `koinon-schema`) and repository map.
 - `CITATION.cff` and `SECURITY.md`.
 - GitHub Actions: `ci.yml` (ruff, pyright, pytest, licence gate) and `docs.yml` (mkdocs-material site on GitHub Pages, CI only).

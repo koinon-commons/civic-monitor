@@ -6,8 +6,33 @@ repo_name: koinon-commons/civic-monitor
 docs_dir: docs
 theme:
   name: material
+  features:
+    - navigation.sections
+    - content.code.copy
+markdown_extensions:
+  - admonition
+  - tables
+  - pymdownx.arithmatex:
+      generic: true
+  - pymdownx.superfences
+extra_javascript:
+  - https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js
+plugins:
+  - search
+  - mkdocstrings:
+      handlers:
+        python:
+          paths: [src]
+          options:
+            docstring_style: numpy
+            show_source: false
+            heading_level: 3
 nav:
   - Home: index.md
+  - Gallery: gallery.md
+  - Worked examples: worked_examples.md
+  - Theory: theory.md
+  - API reference: api.md
   - Modules:
       - ingest: ingest.md
       - identify: identify.md
