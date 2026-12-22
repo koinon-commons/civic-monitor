@@ -1,7 +1,7 @@
 """Acceptance criteria M1 to M6 and D1, D3, D4 (D2 lives in test_docs_examples.py).
 
-gates.json already listed D1 to D4 when this file was written, so it was not
-edited; the documentation criteria are tests here (see docs/DECISIONS.md D-009).
+gates.json lists D1 to D4 as descriptions only, so the documentation criteria are
+tests here.
 """
 
 import re

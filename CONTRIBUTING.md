@@ -7,6 +7,8 @@ Project home: https://github.com/koinon-commons
 - Every result carries uncertainty. No bare numbers for risks, ranks, frequencies or probabilities.
 - No safety verdicts anywhere. These tools help prioritise inspection by an engineer.
 - No personal data in any schema.
-- Constants come from files in `sources/`, or are tagged `ILLUSTRATIVE` and listed in `docs/NEEDS_SOURCES.md`.
+- Constants come from files in `sources/`, or are tagged `ILLUSTRATIVE` or `DEFAULT` and stated where they are used.
 - Run `uv run python scripts/gate.py` before proposing a change.
 - Commit subjects start with `feat:`, `fix:`, `test:`, `docs:`, `refactor:`, `chore:` or `wip:`.
+- Tutorial pages in `docs/tutorials/` hold their real outputs; refresh them with `uv run python scripts/docs/run_tutorials.py` after a change that alters a printed number.
+- Figures come from `scripts/figures/`; do not hand-edit images or add data that did not come from a run.
