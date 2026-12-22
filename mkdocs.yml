@@ -15,6 +15,10 @@ markdown_extensions:
   - pymdownx.arithmatex:
       generic: true
   - pymdownx.superfences
+  - attr_list
+  - pymdownx.snippets:
+      base_path: [.]
+      check_paths: true
 extra_javascript:
   - https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js
 plugins:
@@ -29,18 +33,36 @@ plugins:
             heading_level: 3
 nav:
   - Home: index.md
+  - Getting started: install.md
+  - Tutorials:
+      - tutorials/index.md
+      - 1. A first assessment: tutorials/01_first_assessment.md
+      - 2. Data quality: tutorials/02_data_quality.md
+      - 3. Thresholds and false alarms: tutorials/03_thresholds_and_false_alarms.md
+      - 4. Temperature: tutorials/04_temperature.md
+  - How-to guides:
+      - howto/index.md
+      - Use your own data: howto/own_data.md
+      - Choose a threshold: howto/choose_threshold.md
+      - Run periodic monitoring: howto/periodic.md
+      - Read the report: howto/read_report.md
   - Gallery: gallery.md
   - Worked examples: worked_examples.md
   - Theory: theory.md
-  - API reference: api.md
-  - Modules:
+  - Methods: METHODS.md
+  - Architecture: architecture.md
+  - Design choices: design.md
+  - API reference:
+      - api.md
       - ingest: ingest.md
       - identify: identify.md
       - baseline: baseline.md
       - change: change.md
       - report: report.md
       - synth: synth.md
-  - Methods: METHODS.md
-  - Decisions: DECISIONS.md
+  - Verification: verification.md
+  - Limitations: limitations.md
+  - FAQ: faq.md
+  - Glossary: glossary.md
   - Dependencies: DEPENDENCIES.md
-  - Needs sources: NEEDS_SOURCES.md
+  - Changelog: changelog.md

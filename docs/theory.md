@@ -72,6 +72,30 @@ and the reported probability is \(P(|d|>\theta)\) for the owner's threshold \(\t
 
 It is a statement about the model above and about this sensor's natural frequencies only. It excludes sensor bias and model error, and a change in frequency can be caused by temperature, occupancy or boundary conditions as well as by damage. It is a prompt for an engineer to inspect, never a verdict on whether a building is fit for use.
 
+## 6. Reading the numbers: three kinds of uncertainty
+
+Three different intervals appear in a result, and they answer different questions.
+
+| Interval | Where | It reflects | It does not reflect |
+|---|---|---|---|
+| 95 % interval of a frequency | `identify` | spread of the peak across whole windows (bootstrap), widened for few windows | sensor bias, non-white excitation, model error |
+| Posterior of baseline mean, scatter, slope | `baseline` | how well the initial period pins down the reference | any later change of the structure's normal state |
+| Monte Carlo interval of a probability | `change` | the finite number of posterior draws (Wilson interval) | the model being wrong |
+
+The Monte Carlo interval of a probability near 0 or 1 is narrow and says nothing about whether the model applies. Only the first two intervals are about the building.
+
+## 7. Why a window bootstrap
+
+Samples inside one 60 s window are strongly correlated through the structure's response, so resampling samples would understate the spread by a large factor. Windows are close to independent when the excitation is stationary, so resampling windows is the cheapest honest choice. When the excitation changes systematically (rush hour, machinery cycles) the windows are not exchangeable and the interval is optimistic.
+
+![Interval width shrinks as windows accumulate](_static/img/interval_vs_duration.png)
+
+*Mode 1 interval width against record length, 12 SYNTHETIC records per length; see [Verification](verification.md).*
+
+## 8. Frequency shift and stiffness
+
+For a structure of fixed mass, a frequency scales with the square root of stiffness, so a relative frequency change of \(d\) corresponds to a stiffness change of about \(2d\) for small \(d\). The simulator uses this relation exactly: scaling every storey stiffness by \((1+s)^2\) scales every frequency by \(1+s\). Whether a stiffness change is damage is not something frequency alone can say.
+
 ## References
 
 - Welch, P. D. (1967). The use of fast Fourier transform for the estimation of power spectra. *IEEE Trans. Audio Electroacoust.* 15(2), 70-73.
@@ -79,3 +103,5 @@ It is a statement about the model above and about this sensor's natural frequenc
 - Brincker, R. and Ventura, C. (2015). *Introduction to Operational Modal Analysis.* Wiley.
 - Gelman, A. et al. (2013). *Bayesian Data Analysis*, 3rd ed. CRC Press (conjugate regression posterior).
 - Wilson, E. B. (1927). Probable inference, the law of succession, and statistical inference. *J. Amer. Statist. Assoc.* 22, 209-212.
+- Peeters, B. and De Roeck, G. (2001). One-year monitoring of the Z24-Bridge: environmental effects versus damage events. *Earthquake Engineering and Structural Dynamics* 30(2), 149-171 (frequency variation with temperature in a monitored bridge).
+- Farrar, C. R. and Worden, K. (2012). *Structural Health Monitoring: A Machine Learning Perspective.* Wiley (context for vibration-based change detection).

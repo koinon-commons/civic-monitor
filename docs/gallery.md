@@ -28,10 +28,37 @@ A baseline period, then seven later periods in which every natural frequency is 
 
 ![Mode shapes](_static/img/mode_shapes.png)
 
+## Calibration and sensitivity
+
+These figures come from `scripts/figures/make_figures_extra.py`. Numbers behind them are in `docs/_static/data/figure_numbers.json`.
+
+![Interval coverage](_static/img/coverage.png)
+
+Coverage of the 95 % interval over 60 seeded 900 s records (`simulate(seed=1000+s)`, `identify(seed=s)`): 0.933, 0.950 and 0.983 for modes 1 to 3, with binomial standard errors above 0.017. The 1000-record check is on the [Verification](verification.md) page.
+
+![Interval width against record length](_static/img/interval_vs_duration.png)
+
+Median width of the mode 1 interval for records of 7, 10, 15, 25 and 40 minutes (12 records each).
+
+![Change probability against the true shift](_static/img/probability_vs_shift.png)
+
+Mode 1, threshold 2 %, 12 seeds per point, baseline from seed 1. Alarms need a probability above 0.95, so they appear only once the true drop is clearly past the threshold.
+
+![Probability against threshold](_static/img/threshold_sensitivity.png)
+
+One fixed period (applied drop 3 %, estimated about 4 %) against 15 thresholds.
+
+## Data quality
+
+![Clean, gapped and clipped records](_static/img/quality_warnings.png)
+
+The same 300 s record clean, with a 15 s gap at 120 s, and clipped at 50 % of its peak; the warnings the package raised are in each panel title.
+
 Regenerate with:
 
 ```text
 uv run --with matplotlib --with pillow python scripts/figures/make_figures.py
+uv run --with matplotlib python scripts/figures/make_figures_extra.py
 ```
 
 !!! note "Seed selection"
