@@ -8,9 +8,15 @@
 - `CITATION.cff` and `SECURITY.md`.
 - GitHub Actions: `ci.yml` (ruff, pyright, pytest, licence gate) and `docs.yml` (mkdocs-material site on GitHub Pages, CI only).
 - `mkdocs.yml` over `docs/`.
+- Four executed tutorials in `docs/tutorials/` (first assessment, data quality, thresholds and false alarms, temperature) with outputs captured by `scripts/docs/run_tutorials.py`.
+- How-to guides (own data, choosing a threshold, periodic monitoring, reading the report), and pages for architecture, design choices, verification, limitations, FAQ, glossary and the changelog.
+- Figures from real `SYNTHETIC` runs: interval coverage, interval width against record length, change probability against the true shift, threshold sensitivity, and data-quality warnings (`scripts/figures/make_figures_extra.py`, numbers in `docs/_static/data/figure_numbers.json`).
+- Theory sections on the three kinds of uncertainty, why a window bootstrap, and frequency against stiffness; two further references.
+- Docstrings on the remaining private helpers; `tests/test_docs_site.py` checks tutorials, docstrings, the API page, figures, navigation and prose rules.
 
 ### Changed
-- None.
+- README rewritten (why, what it does, quickstart, gallery, documentation, layout, verification, status, repo map).
+- Build-process notes (`DECISIONS.md`, `GATE_REPORT.md`, `NEEDS_SOURCES.md`) removed from the tree; their lasting content is in the design-choices and verification pages.
 
 ### Fixed
 - None.
