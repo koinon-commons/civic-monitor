@@ -9,9 +9,9 @@ FENCE = re.compile(r"^```python example\n(.*?)^```", re.DOTALL | re.MULTILINE)
 
 def _examples() -> list[tuple[str, str]]:
     found: list[tuple[str, str]] = []
-    for page in sorted(DOCS.glob("*.md")):
+    for page in sorted(DOCS.rglob("*.md")):
         for i, block in enumerate(FENCE.findall(page.read_text(encoding="utf-8"))):
-            found.append((f"{page.name}#{i}", block))
+            found.append((f"{page.relative_to(DOCS).as_posix()}#{i}", block))
     return found
 
 
