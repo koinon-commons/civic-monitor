@@ -39,6 +39,13 @@ def _draw(
     n: int,
     rng: np.random.Generator,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Draw ``n`` posterior samples of intercept, slope and scatter.
+
+    Uses ``sigma^2 = rss / chi2_dof`` and ``beta | sigma^2 ~ N(beta_hat, sigma^2 (X'X)^-1)``
+    (``chol`` is the Cholesky factor of ``(X'X)^-1``). Returns the intercept and slope in
+    hertz and hertz per degree Celsius (slope zeros if no temperature term) and the scatter
+    in hertz.
+    """
     sigma2 = rss / rng.chisquare(dof, size=n)
     z = rng.standard_normal((n, beta_hat.size))
     beta = beta_hat + np.sqrt(sigma2)[:, None] * (z @ chol.T)
@@ -141,6 +148,7 @@ class Baseline:
 def _quantity(
     value: float, unit: str, draws: np.ndarray, level: float, provenance: Provenance, note: str
 ) -> Quantity:
+    """Wrap posterior ``draws`` as a ``Quantity`` with a central interval at ``level``."""
     alpha = 100.0 * (1.0 - level) / 2.0
     lo, hi = np.percentile(draws, [alpha, 100.0 - alpha])
     return Quantity(

@@ -53,6 +53,7 @@ class PeriodReport:
 
 
 def _exact_count(n: int, prov: Provenance, note: str) -> Quantity:
+    """Return an exact count as a ``Quantity`` with a zero-width interval."""
     return Quantity(
         value=float(n),
         unit="count",
@@ -108,12 +109,14 @@ def assessment_for_period(building_id: str, period: PeriodReport, seed: int) -> 
 
 
 def _trend_svg(periods: list[PeriodReport]) -> str:
+    """Return an inline SVG of change probability per period with the alarm level."""
     w, h, pad = 520, 220, 36
     n = len(periods)
     n_modes = max((len(p.change.modes) for p in periods), default=0)
     x = [pad + (w - 2 * pad) * (i / max(n - 1, 1)) for i in range(n)]
 
     def y(p: float) -> float:
+        """Return the vertical pixel of probability ``p``."""
         return h - pad - (h - 2 * pad) * p
 
     parts = [
@@ -154,6 +157,7 @@ def _trend_svg(periods: list[PeriodReport]) -> str:
 
 
 def _fmt_interval(q: Quantity, digits: int = 4) -> str:
+    """Format a quantity's interval as ``lo to hi``, or ``n/a`` if it has none."""
     if q.interval is None:
         return "n/a"
     return f"{q.interval[0]:.{digits}g} to {q.interval[1]:.{digits}g}"

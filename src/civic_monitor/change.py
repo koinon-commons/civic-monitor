@@ -133,6 +133,13 @@ def _mode_change(
     prov: Provenance,
     rng: np.random.Generator,
 ) -> ModeChange:
+    """Change result for one mode.
+
+    Draws the new period's mean from the baseline posterior (window scatter taken from the
+    baseline, divided by the square root of the number of new windows), converts it to a
+    relative shift at equal temperature, and returns the probability that the shift exceeds
+    ``threshold``. The false-alarm rate comes from ``n_sim`` simulated unchanged periods.
+    """
     n_new = y_new.size
     mu0, b0, s0 = mode.draw(n_samples, rng)
     ybar = float(np.mean(y_new))
