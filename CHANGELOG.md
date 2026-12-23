@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.1.2
 
 ### Added
 - Docs: gallery, theory (equations and references), API reference (mkdocstrings), worked examples; `scripts/figures/make_figures.py` generating every image from `SYNTHETIC` runs; animated frequency-drift GIF and a social-preview image.
@@ -8,7 +8,8 @@
 - `CITATION.cff` and `SECURITY.md`.
 - GitHub Actions: `ci.yml` (ruff, pyright, pytest, licence gate) and `docs.yml` (mkdocs-material site on GitHub Pages, CI only).
 - `mkdocs.yml` over `docs/`.
-- Four executed tutorials in `docs/tutorials/` (first assessment, data quality, thresholds and false alarms, temperature) with outputs captured by `scripts/docs/run_tutorials.py`.
+- Four executed Jupyter notebooks in `docs/tutorials/` (first assessment, data quality, thresholds and false alarms, temperature) with outputs stored by `scripts/docs/run_notebooks.py`; the docs build uses `mkdocs-jupyter`.
+- Tutorial 5, a walk-through on **REAL** (`MEASURED`) data: two 9-minute excerpts of the Hospital Real, Granada record (CC-BY-4.0, doi:10.5281/zenodo.17358241), reduced from 200 Hz to 50 Hz, with `scripts/docs/fetch_real_data.py` and a source note in `docs/tutorials/data/SOURCE.txt`. It shows no alarm on the clear first mode and false alarms on unstable weaker peaks.
 - How-to guides (own data, choosing a threshold, periodic monitoring, reading the report), and pages for architecture, design choices, verification, limitations, FAQ, glossary and the changelog.
 - Figures from real `SYNTHETIC` runs: interval coverage, interval width against record length, change probability against the true shift, threshold sensitivity, and data-quality warnings (`scripts/figures/make_figures_extra.py`, numbers in `docs/_static/data/figure_numbers.json`).
 - Theory sections on the three kinds of uncertainty, why a window bootstrap, and frequency against stiffness; two further references.
@@ -16,6 +17,7 @@
 
 ### Changed
 - README rewritten (why, what it does, quickstart, gallery, documentation, layout, verification, status, repo map).
+- The two references in the theory page (Peeters and De Roeck 2001; Farrar and Worden 2012) were checked against Crossref and bookseller records and now carry a DOI or ISBN.
 - Build-process notes (`DECISIONS.md`, `GATE_REPORT.md`, `NEEDS_SOURCES.md`) removed from the tree; their lasting content is in the design-choices and verification pages.
 
 ### Fixed
