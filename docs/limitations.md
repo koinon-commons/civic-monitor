@@ -12,7 +12,7 @@ The change probability is a statement about this model and this sensor's natural
 
 ## Known weaknesses
 
-- **Peak mis-identification.** On an unlucky record `identify` can lock onto a wrong peak (a spurious third mode was seen in one development run). The package does not guard against this. Check the spectrum of any period that raises an alarm.
+- **Peak mis-identification.** On an unlucky record `identify` can lock onto a wrong peak (a spurious third mode was seen in one development run). The package does not guard against this. Check the spectrum of any period that raises an alarm. [Tutorial 5](tutorials/05_real_data_granada.ipynb) shows this on real data: two excerpts one hour apart pick different weaker peaks, so modes matched by rank give false alarms on modes 2 and 3, while the clear first mode does not.
 - **Closely spaced modes** (within a few spectral bins) are not separated.
 - **White-excitation assumption.** Real ambient loading is rarely white, which shifts and broadens peaks. The interval does not include this.
 - **Windows assumed roughly independent.** Strong non-stationarity (traffic, machinery cycles) violates this.

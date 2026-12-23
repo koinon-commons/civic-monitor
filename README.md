@@ -106,7 +106,7 @@ The site at <https://koinon-commons.github.io/civic-monitor/> has:
 
 | Section | Contents |
 |---|---|
-| Tutorials | four executed Jupyter notebooks with stored outputs: first assessment, data quality, thresholds and false alarms, temperature |
+| Tutorials | five executed Jupyter notebooks with stored outputs: first assessment, data quality, thresholds and false alarms, temperature, real data from a historic building |
 | How-to guides | own data, choosing a threshold, periodic monitoring, reading the report |
 | Theory and methods | the equations, three kinds of uncertainty, references |
 | Architecture and design choices | module boundaries, why the bootstrap resamples windows, and similar |
@@ -142,7 +142,7 @@ The 95 % interval that `identify` reports for each natural frequency was checked
 
 | Item | State |
 |---|---|
-| Release | v0.1.1, alpha |
+| Release | v0.1.2, alpha |
 | Tests | unit tests, acceptance criteria M1 to M6 and D1 to D4, docs checks; CI runs ruff, pyright, pytest and the licence gate |
 | Validation data | `SYNTHETIC` only; not validated on measured buildings |
 | Docs site | <https://koinon-commons.github.io/civic-monitor/> |

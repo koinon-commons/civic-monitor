@@ -44,6 +44,7 @@ nav:
       - 2. Data quality: tutorials/02_data_quality.ipynb
       - 3. Thresholds and false alarms: tutorials/03_thresholds_and_false_alarms.ipynb
       - 4. Temperature: tutorials/04_temperature.ipynb
+      - 5. Real data, Granada: tutorials/05_real_data_granada.ipynb
   - How-to guides:
       - howto/index.md
       - Use your own data: howto/own_data.md

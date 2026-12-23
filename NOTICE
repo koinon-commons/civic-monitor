@@ -3,3 +3,5 @@ Copyright 2026 Koinon Commons Contributors
 
 This product includes software developed by Koinon Commons.
 Organisation: https://github.com/koinon-commons
+
+The two CSV files in docs/tutorials/data/ are excerpts of a dataset by J. Chiachio-Ruano and co-authors (Universidad de Granada), "Long-term ambient vibration data of a real cultural heritage building, Hospital Real of Granada (Spain)", doi:10.5281/zenodo.17358241, licensed CC-BY-4.0. The excerpts are low-pass filtered and decimated from 200 Hz to 50 Hz.

@@ -45,7 +45,9 @@ def test_tutorial_notebook_runs_and_stores_an_output_for_every_printing_cell(pag
         assert bool(printed.strip()) == bool(streams), f"{page.name}#{number}"
         if streams:
             # Platform digits may differ, but the shape of each stored output must match.
-            assert len("".join("".join(o["text"]) for o in streams).splitlines()) == len(printed.splitlines())
+            assert len("".join("".join(o["text"]) for o in streams).splitlines()) == len(
+                printed.splitlines()
+            )
 
 
 def _definitions():

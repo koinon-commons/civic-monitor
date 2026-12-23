@@ -1,0 +1,11 @@
+granada_baseline.csv, granada_later.csv
+Provenance: REAL (MEASURED)
+Source:     Chiachio-Ruano, J. et al., "Long-term ambient vibration data of a real cultural heritage
+            building, Hospital Real of Granada (Spain)", Zenodo, doi:10.5281/zenodo.17358241
+URL:        https://zenodo.org/records/17358241
+Licence:    CC-BY-4.0 (https://creativecommons.org/licenses/by/4.0/)
+Retrieved:  2026-12-23
+Excerpt:    sensor 6, file 2025-01-27.jsonl.gz, first 9 minutes (from 00:00:00 UTC) and 9 minutes
+            starting one hour later; acceleration in g.
+Changes:    zero-phase FIR low-pass and decimation from 200 Hz to 50 Hz, converted to the
+            civic-monitor CSV format (axis in x, zeros in y and z). Made by scripts/docs/fetch_real_data.py.
