@@ -16,3 +16,4 @@ CLAUDE.md
 KOINON_BUILD.md
 KOINON_CLAUDE.md
 site/
+.cache/
