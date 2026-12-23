@@ -103,5 +103,5 @@ For a structure of fixed mass, a frequency scales with the square root of stiffn
 - Brincker, R. and Ventura, C. (2015). *Introduction to Operational Modal Analysis.* Wiley.
 - Gelman, A. et al. (2013). *Bayesian Data Analysis*, 3rd ed. CRC Press (conjugate regression posterior).
 - Wilson, E. B. (1927). Probable inference, the law of succession, and statistical inference. *J. Amer. Statist. Assoc.* 22, 209-212.
-- Peeters, B. and De Roeck, G. (2001). One-year monitoring of the Z24-Bridge: environmental effects versus damage events. *Earthquake Engineering and Structural Dynamics* 30(2), 149-171 (frequency variation with temperature in a monitored bridge).
-- Farrar, C. R. and Worden, K. (2012). *Structural Health Monitoring: A Machine Learning Perspective.* Wiley (context for vibration-based change detection).
+- Peeters, B. and De Roeck, G. (2001). One-year monitoring of the Z24-Bridge: environmental effects versus damage events. *Earthquake Engineering and Structural Dynamics* 30(2), 149-171, doi:10.1002/1096-9845(200102)30:2<149::AID-EQE1>3.0.CO;2-Z (frequency variation with temperature in a monitored bridge).
+- Farrar, C. R. and Worden, K. (2012). *Structural Health Monitoring: A Machine Learning Perspective.* Wiley, ISBN 978-1-119-99433-6 (context for vibration-based change detection).
