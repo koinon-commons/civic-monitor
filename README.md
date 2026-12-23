@@ -106,7 +106,7 @@ The site at <https://koinon-commons.github.io/civic-monitor/> has:
 
 | Section | Contents |
 |---|---|
-| Tutorials | four executed tutorials with captured outputs: first assessment, data quality, thresholds and false alarms, temperature |
+| Tutorials | four executed Jupyter notebooks with stored outputs: first assessment, data quality, thresholds and false alarms, temperature |
 | How-to guides | own data, choosing a threshold, periodic monitoring, reading the report |
 | Theory and methods | the equations, three kinds of uncertainty, references |
 | Architecture and design choices | module boundaries, why the bootstrap resamples windows, and similar |
@@ -122,10 +122,10 @@ Every number carries one of `MEASURED`, `ASSUMED`, `DEFAULT`, `SYNTHETIC`, `ILLU
 | Path | Contents |
 |---|---|
 | `src/civic_monitor/` | the package: `ingest`, `identify`, `baseline`, `change`, `report`, `synth` |
-| `tests/` | unit tests, the acceptance criteria M1 to M6 and D1 to D4, and checks on the docs (tutorials run, every docstring present, figures exist) |
+| `tests/` | unit tests, the acceptance criteria M1 to M6 and D1 to D4, and checks on the docs (tutorial notebooks run, every docstring present, figures exist) |
 | `docs/` | the documentation source (pages, tutorials, how-to guides, figures) |
 | `examples/` | `quickstart.py`, the runnable form of the quickstart above |
-| `scripts/` | `figures/` (all images), `docs/run_tutorials.py` (captures tutorial outputs), `gate.py`, `license_gate.py`, `measure_m1_coverage.py` |
+| `scripts/` | `figures/` (all images), `docs/run_notebooks.py` (executes the tutorial notebooks and stores their outputs), `gate.py`, `license_gate.py`, `measure_m1_coverage.py` |
 | `gates.json` | the acceptance criteria that `scripts/gate.py` runs |
 
 Nothing here requires a Phylas product, account or data.

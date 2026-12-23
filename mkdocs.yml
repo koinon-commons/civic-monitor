@@ -23,6 +23,10 @@ extra_javascript:
   - https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js
 plugins:
   - search
+  - mkdocs-jupyter:
+      execute: false
+      include_source: false
+      ignore_h1_titles: true
   - mkdocstrings:
       handlers:
         python:
@@ -36,10 +40,10 @@ nav:
   - Getting started: install.md
   - Tutorials:
       - tutorials/index.md
-      - 1. A first assessment: tutorials/01_first_assessment.md
-      - 2. Data quality: tutorials/02_data_quality.md
-      - 3. Thresholds and false alarms: tutorials/03_thresholds_and_false_alarms.md
-      - 4. Temperature: tutorials/04_temperature.md
+      - 1. A first assessment: tutorials/01_first_assessment.ipynb
+      - 2. Data quality: tutorials/02_data_quality.ipynb
+      - 3. Thresholds and false alarms: tutorials/03_thresholds_and_false_alarms.ipynb
+      - 4. Temperature: tutorials/04_temperature.ipynb
   - How-to guides:
       - howto/index.md
       - Use your own data: howto/own_data.md

@@ -38,7 +38,7 @@ report.html, Assessment
 | If you want to | Go to |
 |---|---|
 | install and run the quickstart | [Getting started](install.md) |
-| follow the pipeline once, with real outputs | [Tutorial 1](tutorials/01_first_assessment.md) |
+| follow the pipeline once, with real outputs | [Tutorial 1](tutorials/01_first_assessment.ipynb) |
 | use your own accelerometer file | [How to use your own data](howto/own_data.md) |
 | pick a threshold | [How to choose a threshold](howto/choose_threshold.md) |
 | read the equations | [Theory](theory.md) and [Methods](METHODS.md) |

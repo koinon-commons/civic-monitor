@@ -1,8 +1,9 @@
 """Checks on the documentation site: tutorials run, docstrings exist, links and figures resolve."""
 
 import ast
+import contextlib
 import importlib
-import importlib.util
+import io
 import json
 import re
 from pathlib import Path
@@ -14,28 +15,37 @@ DOCS = ROOT / "docs"
 SRC = ROOT / "src" / "civic_monitor"
 
 
-def _load_runner():
-    spec = importlib.util.spec_from_file_location(
-        "run_tutorials", ROOT / "scripts" / "docs" / "run_tutorials.py"
-    )
-    assert spec is not None and spec.loader is not None
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
+TUTORIALS = sorted((DOCS / "tutorials").glob("[0-9]*.ipynb"))
 
 
-TUTORIALS = sorted((DOCS / "tutorials").glob("[0-9]*.md"))
+def _code_cells(page):
+    cells = json.loads(page.read_text(encoding="utf-8"))["cells"]
+    return [c for c in cells if c["cell_type"] == "code"]
 
 
 @pytest.mark.parametrize("page", TUTORIALS, ids=lambda p: p.name)
-def test_tutorial_runs_and_has_an_output_for_every_printing_block(page):
-    runner = _load_runner()
-    text = page.read_text(encoding="utf-8")
-    assert "```python tutorial" in text
-    fresh = runner.execute(text, page.name)
-    # Platform digits may differ, but the shape of each stored output must match a fresh run.
-    assert fresh.count("```text output") == text.count("```text output")
-    assert len(fresh.splitlines()) == len(text.splitlines())
+def test_tutorial_notebook_runs_and_stores_an_output_for_every_printing_cell(page, monkeypatch):
+    monkeypatch.chdir(page.parent)
+    cells = _code_cells(page)
+    assert len(cells) >= 3
+    namespace: dict[str, object] = {"__name__": "__tutorial__"}
+    for number, cell in enumerate(cells, start=1):
+        source = "".join(cell["source"])
+        stored = cell["outputs"]
+        if source.startswith("from IPython.display import Image"):
+            # A figure cell: a stored image output must exist and the file must be there.
+            assert any("image/png" in o.get("data", {}) for o in stored), f"{page.name}#{number}"
+            assert (page.parent / source.split('filename="')[1].split('"')[0]).is_file()
+            continue
+        buffer = io.StringIO()
+        with contextlib.redirect_stdout(buffer):
+            exec(compile(source, f"{page.name}#{number}", "exec"), namespace)
+        printed = buffer.getvalue()
+        streams = [o for o in stored if o["output_type"] == "stream" and o["name"] == "stdout"]
+        assert bool(printed.strip()) == bool(streams), f"{page.name}#{number}"
+        if streams:
+            # Platform digits may differ, but the shape of each stored output must match.
+            assert len("".join("".join(o["text"]) for o in streams).splitlines()) == len(printed.splitlines())
 
 
 def _definitions():

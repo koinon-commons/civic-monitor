@@ -41,17 +41,17 @@ uv run python scripts/gate.py
 The site is built with mkdocs-material, which is not a project dependency:
 
 ```text
-uv run --no-project --with mkdocs-material --with "mkdocstrings[python]" mkdocs build --strict
+uv run --no-project --with mkdocs-material --with mkdocs-jupyter --with "mkdocstrings[python]" mkdocs build --strict
 ```
 
-To refresh the captured outputs in the tutorials, and the figures:
+To refresh the stored outputs in the tutorial notebooks, and the figures:
 
 ```text
-uv run python scripts/docs/run_tutorials.py
+uv run --with nbclient --with nbformat --with ipykernel python scripts/docs/run_notebooks.py
 uv run --with matplotlib --with pillow python scripts/figures/make_figures.py
 uv run --with matplotlib python scripts/figures/make_figures_extra.py
 ```
 
 ## Next
 
-Follow [Tutorial 1](tutorials/01_first_assessment.md), or go to [How to use your own data](howto/own_data.md).
+Follow [Tutorial 1](tutorials/01_first_assessment.ipynb), or go to [How to use your own data](howto/own_data.md).

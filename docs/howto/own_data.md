@@ -37,11 +37,11 @@ assert records[0].sensor_id == "demo"
 print([w.code for w in records[0].warnings])
 ```
 
-Use `Provenance.MEASURED` (the default) for real data. Any warning must be read before trusting the period; see [Tutorial 2](../tutorials/02_data_quality.md).
+Use `Provenance.MEASURED` (the default) for real data. Any warning must be read before trusting the period; see [Tutorial 2](../tutorials/02_data_quality.ipynb).
 
 ## 3. Use the records in place of `simulate`
 
-Everything after `ingest` takes an `AccelRecord`, so replace `simulate(...)` in [Tutorial 1](../tutorials/01_first_assessment.md) with the record you read. Use at least six valid 60 s windows for the baseline and for each later period.
+Everything after `ingest` takes an `AccelRecord`, so replace `simulate(...)` in [Tutorial 1](../tutorials/01_first_assessment.ipynb) with the record you read. Use at least six valid 60 s windows for the baseline and for each later period.
 
 ## Things that commonly go wrong
 
